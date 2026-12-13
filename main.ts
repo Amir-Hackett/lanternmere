@@ -30,7 +30,9 @@ function handIn(): void {
   copyFolder('game');
   copyFolder('screenshots');
   try {
-    writeFileSync(join(outputDir, 'dossier.json'), buildDossier(outputDir, gateCaps));
+    const dossier = buildDossier(outputDir, gateCaps);
+    writeFileSync(join(outputDir, 'dossier.json'), dossier);
+    console.log(`main.ts: handed in game/ and screenshots/, dossier.json ${dossier.length} bytes`);
   } catch (error) {
     if (!(error instanceof DossierError)) throw error;
     console.error(`main.ts: dossier refused: ${error.message}`);
