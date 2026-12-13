@@ -92,7 +92,7 @@ export function drawLine(ctx, tip, end, ratio, baseColor) {
   const sag = lineSag(ratio);
   const mid = { x: (tip.x + end.x) / 2, y: (tip.y + end.y) / 2 + sag * Math.min(160, Math.hypot(end.x - tip.x, end.y - tip.y) * 0.3) };
   ctx.strokeStyle = ratio > 0.5 ? tensionColor(ratio) : baseColor;
-  ctx.lineWidth = ratio > 0.8 ? 2.6 : 1.8;
+  ctx.lineWidth = ratio > 0.8 ? 3.4 : ratio > 0.5 ? 2.8 : 2.2;
   if (ratio > 0.8) {
     ctx.shadowColor = tensionColor(ratio);
     ctx.shadowBlur = 8;

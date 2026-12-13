@@ -21,13 +21,22 @@ function drawHookedFish(ctx, s, spot, point, t) {
   const running = f.mode === 'run' || f.mode === 'tell';
   const beatSpeed = running ? 22 : f.mode === 'turn' ? 14 : 6;
   const facing = f.mode === 'turn' || f.mode === 'rest' ? -1 : 1;
-  const length = 70 + 110 * Math.min(1, Math.sqrt(f.weight / 6));
+  const length = 96 + 150 * Math.min(1, Math.sqrt(f.weight / 6));
   const shake = f.mode === 'tell' ? Math.sin(t * 60) * 5 : 0;
-  // churned water where the line cuts the surface above the fish
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
-  ctx.beginPath();
-  ctx.ellipse(point.x, point.y, length * 0.75, length * 0.3, 0, 0, Math.PI * 2);
-  ctx.fill();
+  // a pale halo of stirred water so the fish reads against the deep
+  const halo = ctx.createRadialGradient(point.x, point.y, 4, point.x, point.y, length * 0.9);
+  halo.addColorStop(0, 'rgba(200,235,255,0.32)');
+  halo.addColorStop(1, 'rgba(200,235,255,0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(point.x - length, point.y - length, length * 2, length * 2);
+  // bubbles streaming up from the struggle
+  ctx.fillStyle = 'rgba(235,250,255,0.55)';
+  for (let i = 0; i < 9; i += 1) {
+    const rise = (t * 60 + i * 37) % 120;
+    ctx.beginPath();
+    ctx.arc(point.x + Math.sin(i * 2.1 + t * 3) * length * 0.3, point.y - 10 - rise, 1.5 + (i % 3), 0, Math.PI * 2);
+    ctx.fill();
+  }
   drawFish(ctx, f.speciesId, point.x + shake, point.y, length, { facing, beat: Math.sin(t * beatSpeed), tilt: running ? 0.25 : facing === -1 ? -0.15 : 0.05 });
   if (running) {
     ctx.strokeStyle = 'rgba(230,245,255,0.5)';
@@ -51,6 +60,25 @@ function drawHookedFish(ctx, s, spot, point, t) {
   const L = length * SPECIES[f.speciesId].look.length;
   const tilt = running ? 0.25 : facing === -1 ? -0.15 : 0.05;
   return { x: point.x + shake + Math.cos(tilt) * L * 0.48 * facing, y: point.y + Math.sin(tilt) * L * 0.48 };
+}
+
+/** The "!" that jumps up over the float when the fish takes it. */
+function drawBiteCallout(ctx, x, y, time) {
+  const pop = Math.min(1, time * 6);
+  const by = y - 70 - Math.sin(Math.min(1, time * 4) * Math.PI) * 12;
+  ctx.fillStyle = `rgba(255,236,96,${pop})`;
+  ctx.strokeStyle = 'rgba(40,20,0,0.8)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(x, by, 22 * pop, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#2a1400';
+  ctx.font = `bold ${Math.round(32 * pop)}px "Trebuchet MS", system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('!', x, by + 1);
+  ctx.textBaseline = 'alphabetic';
 }
 
 export function drawFrame(ctx, s) {
@@ -93,6 +121,7 @@ export function drawFrame(ctx, s) {
       if (s.phase !== 'fight') {
         const dip = s.phase === 'bite' ? Math.min(1.4, 0.6 + s.phaseTime * 3) : s.floatDip;
         drawFloat(ctx, end.x, end.y, dip);
+        if (s.phase === 'bite') drawBiteCallout(ctx, end.x, end.y, s.phaseTime);
       }
     } else {
       // the float hanging from the tip, ready to cast

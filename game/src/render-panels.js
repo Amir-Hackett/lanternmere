@@ -4,7 +4,7 @@
 import { SPOTS } from './fishing-spots.js';
 import { SPECIES } from './fish-species.js';
 import { shopShelf } from './gear-shop.js';
-import { summarizeDay } from './catch-log.js';
+import { almanacTip, summarizeDay } from './catch-log.js';
 import { drawFish } from './render-fish.js';
 import { FONT, label, panel } from './hud.js';
 import { CONTINUE_BUTTON, CUP_TARGET, SEASON_DAYS, shelfRowRect, spotCardRect } from './scene-layout.js';
@@ -87,8 +87,9 @@ export function drawDayLog(ctx, s) {
   panel(ctx, 60, 60, 620, 600, 0.85);
   label(ctx, `Almanac · Day ${s.day} of ${SEASON_DAYS}`, 84, 104, 30, '#ffe0a0', 'left', 'bold');
   label(ctx, 'Species', 150, 146, 15, '#c8d4e0', 'left', 'bold');
-  label(ctx, 'Count', 400, 146, 15, '#c8d4e0', 'right', 'bold');
-  label(ctx, 'Best', 510, 146, 15, '#c8d4e0', 'right', 'bold');
+  label(ctx, 'Count', 330, 146, 15, '#c8d4e0', 'right', 'bold');
+  label(ctx, 'Best', 430, 146, 15, '#c8d4e0', 'right', 'bold');
+  label(ctx, 'Best at', 448, 146, 15, '#c8d4e0', 'left', 'bold');
   label(ctx, 'Coins', 650, 146, 15, '#c8d4e0', 'right', 'bold');
   sum.rows.slice(0, 8).forEach((row, i) => {
     const y = 186 + i * 50;
@@ -96,8 +97,9 @@ export function drawDayLog(ctx, s) {
     ctx.fillRect(76, y - 30, 588, 46);
     drawFish(ctx, row.speciesId, 110, y - 7, 44 / SPECIES[row.speciesId].look.length, { facing: 1 });
     label(ctx, row.name, 150, y, 20, '#ffffff', 'left', 'bold');
-    label(ctx, `${row.count}`, 400, y, 20, '#ffffff', 'right');
-    label(ctx, `${row.best.toFixed(2)} kg`, 510, y, 20, '#ffe070', 'right');
+    label(ctx, `${row.count}`, 330, y, 20, '#ffffff', 'right');
+    label(ctx, `${row.best.toFixed(2)} kg`, 430, y, 20, '#ffe070', 'right');
+    label(ctx, row.where, 448, y, 14, '#9fd4ff');
     label(ctx, `${row.coins}c`, 650, y, 20, '#8af0a0', 'right', 'bold');
   });
   if (sum.rows.length === 0) label(ctx, 'No fish today. Tomorrow is another day.', 370, 220, 18, '#c8d4e0', 'center');
@@ -115,7 +117,7 @@ export function drawDayLog(ctx, s) {
   label(ctx, 'Tackle Shop', 724, 104, 30, '#ffe0a0', 'left', 'bold');
   label(ctx, `Purse ${s.purse} coins`, 1188, 104, 20, '#ffd36a', 'right', 'bold');
   label(ctx, 'Press 1-8 or click to buy · rods reach far water, lines hold big fish', 724, 136, 13, '#c8d4e0');
-  label(ctx, '', 724, 160, 13, '#c8d4e0');
+  wrap(ctx, almanacTip(s.log, s.day), 724, 166, 462, 18, 14, '#ffd890');
   shopShelf(s.tackle).forEach((item, i) => {
     const r = shelfRowRect(i);
     const afford = !item.owned && item.price <= s.purse;

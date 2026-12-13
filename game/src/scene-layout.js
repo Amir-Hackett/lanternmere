@@ -20,7 +20,7 @@ export function metresToX(metres) {
 /** The y of a depth in this water: the bottom of the deepest water sits near the bottom of the stage. */
 export function depthToY(depth, spot) {
   const d = Math.max(0, Math.min(depth, spot.depthMax - 0.2));
-  return WATER_Y + 22 + (d / spot.depthMax) * 270;
+  return WATER_Y + 40 + (d / spot.depthMax) * 220;
 }
 
 /** The map's three spot cards. */
