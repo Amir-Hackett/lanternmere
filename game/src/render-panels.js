@@ -45,8 +45,13 @@ export function drawMapScreen(ctx, s) {
     ctx.fillStyle = g;
     ctx.fillRect(r.x + 14, r.y + 14, r.w - 28, 110);
     const ids = spot.table.map((row) => row.id);
-    drawFish(ctx, ids[ids.length - 1], r.x + r.w / 2 + 40, r.y + 80, 120, { facing: -1, beat: 0.3 });
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(r.x + 14, r.y + 14, r.w - 28, 110);
+    ctx.clip();
+    drawFish(ctx, ids[ids.length - 1], r.x + r.w / 2 + 40, r.y + 80, 120 / SPECIES[ids[ids.length - 1]].look.length, { facing: -1, beat: 0.3 });
     drawFish(ctx, ids[0], r.x + 90, r.y + 52, 70, { facing: 1, beat: -0.2 });
+    ctx.restore();
     label(ctx, `${i + 1}  ${spot.name}`, r.x + 18, r.y + 154, 22, '#ffffff', 'left', 'bold');
     wrap(ctx, spot.blurb, r.x + 18, r.y + 182, r.w - 36, 20, 15, '#c8d4e0');
     wrap(ctx, ids.map((id) => SPECIES[id].name).join(' · '), r.x + 18, r.y + 242, r.w - 36, 18, 13, '#9fd4ff');

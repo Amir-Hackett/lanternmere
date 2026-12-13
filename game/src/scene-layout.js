@@ -8,7 +8,7 @@ export const BANK_EDGE = 214;
 export const ROD_BUTT = { x: 150, y: 352 };
 export const ROD_LENGTH = 190;
 export const SEASON_DAYS = 5;
-export const CUP_TARGET = 1200;
+export const CUP_TARGET = 1500;
 
 const NEAR_X = 250;
 const PX_PER_METRE = 24;
